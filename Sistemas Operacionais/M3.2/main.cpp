@@ -31,10 +31,13 @@ int dono_bloqueio = -1;
 //contador para numerar as operações exibidas na tela
 int passo = 1;
 
-//grava o valor inicial 100 no arquivo antes de cada situação
-void inicializar_arquivo() {
+//valor que estava no dados.txt quando o programa começou
+int valor_inicial = 0;
+
+//regrava o valor inicial para que as duas situações comecem iguais
+void restaurar_arquivo() {
     ofstream arq(NOME_ARQUIVO);
-    arq << 100;
+    arq << valor_inicial;
     arq.close();
 }
 
@@ -136,7 +139,7 @@ void executar_etapa(Processo &p, bool usar_bloqueio) {
 void executar_situacao(string titulo, bool usar_bloqueio) {
     cout << "\n========== " << titulo << " ==========" << endl;
 
-    inicializar_arquivo();
+    restaurar_arquivo();
     passo = 1;
     bloqueado = false;
     dono_bloqueio = -1;
@@ -145,7 +148,7 @@ void executar_situacao(string titulo, bool usar_bloqueio) {
     Processo p1 = {"proc1", 1001, -1, 50, 0, LEITURA};
     Processo p2 = {"proc2", 1002, -1, 30, 0, LEITURA};
 
-    cout << "valor inicial no arquivo: 100" << endl;
+    cout << "valor inicial no arquivo: " << valor_inicial << endl;
 
     //a mesma ordem de intercalação é usada nas duas situações
     while (p1.etapa != TERMINADO || p2.etapa != TERMINADO) {
@@ -159,10 +162,26 @@ void executar_situacao(string titulo, bool usar_bloqueio) {
     arq >> valor_final;
     arq.close();
 
-    cout << "valor final no arquivo: " << valor_final << " (esperado: 180)" << endl;
+    cout << "valor final no arquivo: " << valor_final
+         << " (esperado: " << valor_inicial + p1.incremento + p2.incremento << ")" << endl;
 }
 
 int main() {
+    //o arquivo dados.txt precisa existir antes de executar
+    ifstream arq(NOME_ARQUIVO);
+    if (!arq) {
+        cout << "erro: o arquivo " << NOME_ARQUIVO << " nao existe." << endl;
+        cout << "crie o arquivo com o comando: make dados.txt" << endl;
+        return 1;
+    }
+
+    //lê o valor que está no arquivo e usa como ponto de partida
+    if (!(arq >> valor_inicial)) {
+        cout << "erro: o arquivo " << NOME_ARQUIVO << " nao contem um numero inteiro." << endl;
+        return 1;
+    }
+    arq.close();
+
     executar_situacao("situacao a - sem sincronizacao", false);
     executar_situacao("situacao b - com exclusao mutua", true);
     return 0;

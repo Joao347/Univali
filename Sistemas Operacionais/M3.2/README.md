@@ -24,9 +24,18 @@ São demonstradas duas situações:
 
 ## Como compilar e executar (Linux / GitHub Codespaces)
 
+O arquivo `dados.txt` precisa existir antes da execução, pois o programa abre esse arquivo e usa o valor que está nele como ponto de partida. Se ele não existir, o programa mostra um erro e encerra.
+
 ```bash
-g++ main.cpp -o main
+make      # compila o programa e cria o dados.txt (com 100) se ele não existir
 ./main
+```
+
+Ao final da execução, o `dados.txt` fica com o resultado da Situação B. Para voltar ao valor 100:
+
+```bash
+make clean
+make
 ```
 
 ## Arquivos
@@ -34,4 +43,5 @@ g++ main.cpp -o main
 | Arquivo | Conteúdo |
 | --- | --- |
 | `main.cpp` | Código-fonte da simulação |
-| `dados.txt` | Criado automaticamente pelo programa ao executar |
+| `dados.txt` | Arquivo compartilhado pelos processos; começa com o valor 100 |
+| `Makefile` | Compila o programa e cria o `dados.txt` quando ele não existe |
